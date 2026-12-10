@@ -21,11 +21,13 @@ function ctx2d() {
     return () => {};
   }, set(o, k, v) { o[k] = v; return true; } });
 }
-// --net: run every client through net/supabase-shim.js on a mock Supabase (tests/supa-mock.js) instead of the mock claude room
+// --net: run every client through net/cloudflare-shim.js on a mock Worker (tests/cf-mock.js) instead of the mock claude room
 const NET = process.argv.includes('--net');
-const supa = NET ? require('./supa-mock.js') : null;
-const shimSrc = NET ? fs.readFileSync(require('path').join(__dirname, '..', 'net', 'supabase-shim.js'), 'utf8') : '';
-const htmlFor = () => !NET ? html : html.replace('<script src="net/supabase-shim.js"></script>', () => '<script>' + shimSrc + '</script>');
+const cf = NET ? require('./cf-mock.js') : null;
+const shimSrc = NET ? fs.readFileSync(require('path').join(__dirname, '..', 'net', 'cloudflare-shim.js'), 'utf8') : '';
+const SHIM_TAG = '<script src="net/cloudflare-shim.js"></script>';
+if (NET && !html.includes(SHIM_TAG)) throw new Error('shim tag not found');
+const htmlFor = () => !NET ? html : html.replace(SHIM_TAG, () => '<script>' + shimSrc + '</script>');
 function makeClient(name) {
   const errors = [];
   const id = bus.clients.length, peer = 'peer' + id;
@@ -46,7 +48,8 @@ function makeClient(name) {
         presence() { return Promise.resolve(); }, peers() { return []; }, connected() { return true; },
         join() { return Promise.resolve(room); } };
       if (NET) {
-        w.ULR_FORCE_NET = true; w.supabase = { createClient: () => supa.makeSupabase(bus, clock, id) };
+        const mock = cf.makeCloudflare(bus, clock);
+        w.ULR_FORCE_NET = true; w.ULR_API = 'https://worker.test'; w.fetch = mock.fetch; w.WebSocket = mock.WebSocket;
         w.localStorage.setItem('ulr3-online', JSON.stringify({ room: 'friends', pass: name === 'Mallory' ? 'guess' : 'pw', name: name || 'Pilot' + id }));
       } else w.claude = { use: async k => k === 'room' ? room : null };
       w.__handlers = handlers;
@@ -64,4 +67,4 @@ function step(n, hudEvery = 0, frame = 0) {
     for (const c of bus.clients) { try { c.ev('update(1/60)'); if (hudEvery && (frame + i) % hudEvery === 0) c.ev('drawHUD(performance.now()/1000)'); } catch (err) { c.errors.push(err.stack); } }
   }
 }
-module.exports = { makeClient, ready, step, clock, bus, NET, supa };
+module.exports = { makeClient, ready, step, clock, bus, NET, cf };

@@ -14,8 +14,8 @@ Modes: **Race** (3 AI rivals, pickups), **Time Trial** (solo against your best g
 
 - `index.html` — the game (the same file that is published as the artifact)
 - `tests/` — headless jsdom harness and test scripts (see its README)
-- `net/supabase-shim.js` — online play off claude.ai: provides the same `window.claude.use('room' | 'db' | 'user')` the game uses on claude.ai, backed by Supabase (anonymous sign-in, passphrase rooms, private realtime channel, leaderboard table). Does nothing inside a Claude artifact.
-- `supabase/schema.sql` — the database tables and security rules, plus how to change the passphrase
+- `net/cloudflare-shim.js` — online play off claude.ai: provides the same `window.claude.use('room' | 'db' | 'user')` the game uses on claude.ai, backed by the Cloudflare Worker (passphrase rooms, WebSocket relay, leaderboard). Does nothing inside a Claude artifact.
+- `cloudflare/` — the Worker + Durable Object server, its end-to-end test, and how to deploy it and change the passphrase (see its README)
 - `docs/design-notes.md` — flight model, AI rivals, controls, tuning history and testing approach
 
 ## Workflow
