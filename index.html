@@ -43,6 +43,22 @@
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;letter-spacing:2px;z-index:10;background:#9fd6f5;color:#1d3b4a}
   @media (max-width:640px){#hudBtns{top:240px}}
 </style>
+<!-- Cloudflare Web Analytics. Visit with ?notrack to stop counting this browser, ?track to undo. -->
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.has('notrack')) localStorage.setItem('notrack', '1');
+    if (q.has('track')) localStorage.removeItem('notrack');
+    if (localStorage.getItem('notrack')) return;
+  } catch (e) {}
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', '{"token": "1df85de0134145e5a611a449f36a5d55"}');
+  document.head.appendChild(s);
+})();
+</script>
 </head>
 <body>
 <div id="loading">LOADING…</div>
